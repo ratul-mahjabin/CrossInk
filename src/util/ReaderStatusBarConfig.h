@@ -120,6 +120,31 @@ struct DisplayStatusBarConfig {
   }
 };
 
+// Keep other items in place where possible when choosing the clock positions.
+inline void placeMenuAndReaderClocks(DisplayStatusBarConfig& display, ReaderStatusBarConfig& top,
+                                     ReaderStatusBarConfig& bottom) {
+  using Item = ReaderStatusBarItem;
+  auto& menu = display.slots;
+  if (menu.front() != Item::Clock) {
+    auto destination = std::find(menu.begin() + 1, menu.end(), Item::Clock);
+    if (destination == menu.end()) destination = std::find(menu.begin() + 1, menu.end(), Item::Empty);
+    if (destination != menu.end()) *destination = menu.front();
+    menu.front() = Item::Clock;
+  }
+  std::replace(menu.begin() + 1, menu.end(), Item::Clock, Item::Empty);
+  std::replace(top.slots.begin(), top.slots.end(), Item::Clock, Item::Empty);
+  if (!bottom.contains(Item::Clock)) {
+    const auto empty = std::find(bottom.slots.begin(), bottom.slots.end(), Item::Empty);
+    // A full bar gives up its center item so the edge counters keep their places.
+    if (empty == bottom.slots.end()) {
+      bottom.slots[ReaderStatusBarConfig::CENTER] = Item::Clock;
+    } else {
+      *empty = Item::Clock;
+    }
+  }
+  bottom.hidden = false;
+}
+
 struct ReaderStatusBarsPayload {
   ReaderStatusBarConfig top;
   ReaderStatusBarConfig bottom;

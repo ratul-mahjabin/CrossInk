@@ -18,6 +18,49 @@ TEST(ReaderStatusBarConfig, MigratesSixLegacyItemsIntoSevenSlots) {
   EXPECT_EQ(bar.progressBarThickness, 2);
 }
 
+TEST(ReaderStatusBarConfig, PlacesClockAtMenuLeftAndAddsItToReaderBottom) {
+  using Item = ReaderStatusBarItem;
+  DisplayStatusBarConfig display;
+  display.slots = {Item::Date, Item::Clock, Item::Battery};
+  ReaderStatusBarConfig top;
+  top.slots[ReaderStatusBarConfig::CENTER] = Item::Clock;
+  top.slots[ReaderStatusBarConfig::RIGHT_FIRST] = Item::Battery;
+  const auto originalBottom = migrateBottomStatusBar({true, false, true, 1, 0, true});
+  auto bottom = originalBottom;
+  bottom.hidden = true;
+
+  placeMenuAndReaderClocks(display, top, bottom);
+
+  const std::array expectedMenu{Item::Clock, Item::Date, Item::Battery};
+  EXPECT_EQ(display.slots, expectedMenu);
+  EXPECT_FALSE(top.contains(Item::Clock));
+  EXPECT_TRUE(top.contains(Item::Battery));
+  auto expectedBottom = originalBottom.slots;
+  expectedBottom[ReaderStatusBarConfig::LEFT_SECOND] = Item::Clock;
+  EXPECT_EQ(bottom.slots, expectedBottom);
+  EXPECT_FALSE(bottom.hidden);
+
+  placeMenuAndReaderClocks(display, top, bottom);
+  EXPECT_EQ(display.slots, expectedMenu);
+  EXPECT_EQ(bottom.slots, expectedBottom);
+}
+
+TEST(ReaderStatusBarConfig, CrowdedReaderBarPreservesEdgeItemsWhenAddingClock) {
+  using Item = ReaderStatusBarItem;
+  DisplayStatusBarConfig display;
+  ReaderStatusBarConfig top;
+  ReaderStatusBarConfig bottom;
+  bottom.slots = {
+      Item::Battery,          Item::TimeLeftBook,          Item::Date, Item::TitleChapter, Item::ChapterPageCount,
+      Item::StablePageNumber, Item::BookProgressPercentage};
+  auto expected = bottom.slots;
+  expected[ReaderStatusBarConfig::CENTER] = Item::Clock;
+
+  placeMenuAndReaderClocks(display, top, bottom);
+
+  EXPECT_EQ(bottom.slots, expected);
+}
+
 TEST(ReaderStatusBarConfig, LegacyXtcTopInitiallyUsesMigratedBottomItems) {
   const auto bottom = migrateBottomStatusBar({true, true, true, 1, 2, true, 2, 0, 2});
   ReaderStatusBarConfig top;

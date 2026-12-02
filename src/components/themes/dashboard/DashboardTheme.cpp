@@ -58,7 +58,7 @@ constexpr int kFooterIconSize = 24;
 constexpr int kFooterIconTextGap = 18;
 constexpr int kFooterBottomGap = 57;
 constexpr int kStatsRowCount = 7;
-constexpr int kStatsRowCountX4 = 6;
+constexpr int kStatsRowCountX4 = 5;
 constexpr int kStatsValueLabelGap = 1;
 
 bool isWideScreen(const GfxRenderer& renderer) { return renderer.getScreenWidth() >= 560; }
@@ -294,10 +294,11 @@ void drawStatsRow(const GfxRenderer& renderer, const Rect& bounds, const int y, 
 }
 
 void drawDashboardStats(const GfxRenderer& renderer, const Rect& coverRect, const BookReadingStats* stats,
-                        const float progressPercent, const bool showStats, const bool black = true) {
+                        const float progressPercent, const bool showStats, const bool showAverageSession,
+                        const bool black = true) {
   const int blockH = statsBlockHeight(renderer);
   const bool showRtcStats = halClock.isAvailable();
-  const int rowCount = showRtcStats ? kStatsRowCount : kStatsRowCountX4;
+  const int rowCount = showRtcStats ? kStatsRowCount : kStatsRowCountX4 + (showAverageSession ? 1 : 0);
   const BookReadingStats emptyStats{};
   const BookReadingStats& bookStats = stats != nullptr ? *stats : emptyStats;
   char value[40];
@@ -368,10 +369,13 @@ void drawDashboardStats(const GfxRenderer& renderer, const Rect& coverRect, cons
     snprintf(value, sizeof(value), "%u", static_cast<unsigned>(bookStats.sessionCount));
     drawStatsRow(renderer, coverRect, rowY, value, tr(STR_STATS_SESSIONS_LBL), black);
 
-    rowY = statsBlockTop(coverRect, ++rowIndex, blockH, rowCount);
-    const uint32_t avgSeconds = bookStats.sessionCount > 0 ? bookStats.totalReadingSeconds / bookStats.sessionCount : 0;
-    BookReadingStats::formatDuration(avgSeconds, value, sizeof(value));
-    drawStatsRow(renderer, coverRect, rowY, value, tr(STR_STATS_AVG_SESSION_LBL), black);
+    if (showAverageSession) {
+      rowY = statsBlockTop(coverRect, ++rowIndex, blockH, rowCount);
+      const uint32_t avgSeconds =
+          bookStats.sessionCount > 0 ? bookStats.totalReadingSeconds / bookStats.sessionCount : 0;
+      BookReadingStats::formatDuration(avgSeconds, value, sizeof(value));
+      drawStatsRow(renderer, coverRect, rowY, value, tr(STR_STATS_AVG_SESSION_LBL), black);
+    }
     return;
   }
 
@@ -655,7 +659,8 @@ void DashboardTheme::drawRecentBookCover(GfxRenderer& renderer, Rect rect, const
   }
   TouchRegistry::getInstance().add(coverRect, 0, TouchRegistry::Cover);
 
-  drawDashboardStats(renderer, layout.stats, stats, progressPercent, showBookStatsForPath(recentBooks[0].path));
+  drawDashboardStats(renderer, layout.stats, stats, progressPercent, showBookStatsForPath(recentBooks[0].path),
+                     /*showAverageSession=*/false);
   // Reading times and InkPet status take the bottom lines of the title area.
   Rect text = layout.text;
   if (const int lines = inkpet::home::lineCount(); lines > 0) {
@@ -677,7 +682,8 @@ void DashboardTheme::drawSleepScreen(const GfxRenderer& renderer, const RecentBo
   const Rect& coverRect = layout.cover;
   if (coverRect.width <= 0 || coverRect.height <= 0) return;
   drawBookCover(renderer, coverRect, book, inverted ? Color::White : Color::Black);
-  drawDashboardStats(renderer, layout.stats, stats, progressPercent, showBookStatsForPath(book.path), inverted);
+  drawDashboardStats(renderer, layout.stats, stats, progressPercent, showBookStatsForPath(book.path),
+                     /*showAverageSession=*/true, inverted);
   drawBookText(renderer, layout.text, book, currentChapterTitle, inverted);
   if (SETTINGS.shouldTrackReadingStats()) drawFooterStats(renderer, layout.footer, globalStats, !inverted);
 }

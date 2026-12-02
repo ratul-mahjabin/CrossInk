@@ -266,6 +266,21 @@ uint8_t migrateTiltDirectionValue(const uint8_t direction) {
 
 }  // namespace
 
+#if FREEINK_DEVICE_PICCO
+CrossPointSettings::CrossPointSettings() { applyPiccoClockLayout(); }
+
+void CrossPointSettings::applyPiccoClockLayout() {
+  placeMenuAndReaderClocks(displayStatusBar, topReaderStatusBar, bottomReaderStatusBar);
+  if (xtcStatusBarMode == XTC_STATUS_BAR_HIDE || legacyXtcTopUsesBottom) {
+    // When XTC used the bottom configuration at the top, move that bar intact.
+    xtcStatusBarMode = XTC_STATUS_BAR_BOTTOM;
+    legacyXtcTopUsesBottom = 0;
+  } else if (xtcStatusBarMode == XTC_STATUS_BAR_TOP) {
+    xtcStatusBarMode = XTC_STATUS_BAR_BOTH;
+  }
+}
+#endif
+
 const char* CrossPointSettings::getDefaultDeviceName() {
 #if (defined(FREEINK_DEVICE_X4CLASSIC) && FREEINK_DEVICE_X4CLASSIC) || defined(SIMULATOR_DEVICE_X4_CLASSIC)
   return "X4 Classic";
@@ -511,6 +526,9 @@ void CrossPointSettings::toJson(JsonDocument& doc) const {
   writeReaderStatusBarJson(bars["bottom"].to<JsonObject>(), bottomReaderStatusBar);
   bars["xtcMode"] = xtcStatusBarMode;
   bars["legacyXtcTopUsesBottom"] = legacyXtcTopUsesBottom != 0;
+#if FREEINK_DEVICE_PICCO
+  bars["piccoClockLayout"] = true;
+#endif
 
   // Library-local choices stay out of the settings catalog and Web Settings.
   doc["librarySortMethod"] = librarySortMethod;
@@ -924,6 +942,13 @@ bool CrossPointSettings::fromJson(JsonVariantConst doc, bool importingCrossPoint
     }
     legacyXtcTopUsesBottom = bars["legacyXtcTopUsesBottom"].as<bool>() ? 1 : 0;
   }
+#if FREEINK_DEVICE_PICCO
+  // Apply once on upgrade. Later edits in Settings are saved as usual.
+  if (!(bars["piccoClockLayout"] | false)) {
+    applyPiccoClockLayout();
+    needsResave = true;
+  }
+#endif
   const uint8_t legacyHideBattery =
       clamp(doc["hideBatteryPercentage"] | static_cast<uint8_t>(HIDE_NEVER), HIDE_BATTERY_PERCENTAGE_COUNT, HIDE_NEVER);
   const auto migrateReaderBatteryStyle = [&](const char* key, ReaderStatusBarConfig& bar) {
@@ -1117,6 +1142,9 @@ bool CrossPointSettings::loadFromFile() {
       topReaderStatusBar.batteryStyle = legacyBatteryStyle(hideBatteryPercentage, false);
       bottomReaderStatusBar.batteryStyle = legacyBatteryStyle(hideBatteryPercentage, false);
       displayStatusBar.batteryStyle = legacyBatteryStyle(hideBatteryPercentage, true);
+#if FREEINK_DEVICE_PICCO
+      applyPiccoClockLayout();
+#endif
       migrateLanguageBinaryFile();
       if (saveToFile()) {
         Storage.rename(SETTINGS_FILE_BIN, SETTINGS_FILE_BAK);

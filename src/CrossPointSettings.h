@@ -18,7 +18,12 @@ class CrossPointSettings : public PersistableStore<CrossPointSettings> {
  private:
   mutable std::mutex _mutex;
 
+#if FREEINK_DEVICE_PICCO
+  CrossPointSettings();
+  void applyPiccoClockLayout();
+#else
   CrossPointSettings() = default;
+#endif
   friend class PersistableStore<CrossPointSettings>;
 
  public:

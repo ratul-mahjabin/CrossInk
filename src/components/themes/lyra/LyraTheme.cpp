@@ -583,7 +583,7 @@ void LyraTheme::drawRecentBookCover(GfxRenderer& renderer, Rect rect, const std:
         book.author.empty() ? 0 : (renderer.getLineHeight(renderer.filenameFontId(UI_10_FONT_ID)) * 3 / 2);
     const bool hasStats = (stats != nullptr && stats->sessionCount > 0);
     const bool hasProgress = progressPercent >= 0.0f;
-    const int statsBlockHeight = hasStats ? (statsLineHeight * 2 + 6) : 0;
+    const int statsBlockHeight = hasStats ? statsLineHeight + 6 : 0;
     const int extraLines = inkpet::home::lineCount();  // today, last session, InkPet
     const int petBlockHeight = extraLines > 0 ? (statsLineHeight * extraLines + (hasStats ? 0 : 6)) : 0;
     const int progressBlockHeight = hasProgress ? (progressLineHeight + 12) : 0;
@@ -606,10 +606,6 @@ void LyraTheme::drawRecentBookCover(GfxRenderer& renderer, Rect rect, const std:
       char statLine[64];
       BookReadingStats::formatDuration(stats->totalReadingSeconds, buf, sizeof(buf));
       snprintf(statLine, sizeof(statLine), "%s%s", tr(STR_STATS_TOTAL_TIME), buf);
-      renderer.drawText(SMALL_FONT_ID, textX, titleY, statLine, true);
-      titleY += statsLineHeight;
-      BookReadingStats::formatDuration(stats->totalReadingSeconds / stats->sessionCount, buf, sizeof(buf));
-      snprintf(statLine, sizeof(statLine), "%s: %s", tr(STR_STATS_AVG_SESSION_LBL), buf);
       renderer.drawText(SMALL_FONT_ID, textX, titleY, statLine, true);
       titleY += statsLineHeight;
     }

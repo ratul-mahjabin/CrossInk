@@ -2,6 +2,7 @@
 
 ### Added
 
+- On BOOX Picco, show the clock in the top-left menu status bar and at the bottom of the reading screen.
 - Support ten new Indic scripts when you using a compatible font. (CrossPoint #3787).
 - Show a Delete button when viewing a clipping (#936).
 - Add an optional Dutch hyphenation pack for EPUBs (#970).
@@ -9,6 +10,7 @@
 
 ### Changed
 
+- Remove Avg Session from the Home book preview. It remains available in Reading Stats.
 - With Incremental indexing, devices with PSRAM finish laying out the current EPUB chapter while you read instead of stopping after a set number of pages.
 - Focus Reading bolds the first letter of short words and half of longer words, rounded up to a maximum of nine letters.
 
