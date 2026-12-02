@@ -34,6 +34,7 @@
 #include "components/icons/streak.h"
 #include "components/themes/minimal/CalibratedThemeLayout.h"
 #include "fontIds.h"
+#include "inkpet/InkPetHome.h"
 
 namespace {
 constexpr int kContentInsetX4 = 20;
@@ -655,7 +656,14 @@ void DashboardTheme::drawRecentBookCover(GfxRenderer& renderer, Rect rect, const
   TouchRegistry::getInstance().add(coverRect, 0, TouchRegistry::Cover);
 
   drawDashboardStats(renderer, layout.stats, stats, progressPercent, showBookStatsForPath(recentBooks[0].path));
-  drawBookText(renderer, layout.text, recentBooks[0], currentChapterTitle);
+  // Reading times and InkPet status take the bottom lines of the title area.
+  Rect text = layout.text;
+  if (const int lines = inkpet::home::lineCount(); lines > 0) {
+    const int extraHeight = renderer.getLineHeight(UI_10_FONT_ID) * lines;
+    text.height = std::max(0, text.height - extraHeight - kTitleChapterGap);
+    inkpet::home::drawLines(renderer, UI_10_FONT_ID, text.x, text.y + text.height + kTitleChapterGap, text.width);
+  }
+  drawBookText(renderer, text, recentBooks[0], currentChapterTitle);
   if (SETTINGS.shouldTrackReadingStats()) drawFooterStats(renderer, layout.footer, globalStats);
 }
 

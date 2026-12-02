@@ -34,6 +34,7 @@
 #include "RecentBooksStore.h"
 #include "ReleaseNotes.h"
 #include "SilentRestart.h"
+#include "apps/AppsActivity.h"
 #include "boot_sleep/BootActivity.h"
 #include "boot_sleep/SleepActivity.h"
 #include "browser/OpdsBookBrowserActivity.h"
@@ -1092,6 +1093,15 @@ void ActivityManager::goToLibrary() {
   replaceActivity(std::move(library));
 }
 
+void ActivityManager::goToApps() {
+  auto apps = makeUniqueNoThrow<AppsActivity>(renderer, mappedInput);
+  if (!apps) {
+    LOG_ERR("ACT", "Cannot allocate Apps activity");
+    return;
+  }
+  replaceActivity(std::move(apps));
+}
+
 bool ActivityManager::goToPlugins(const bool networkBootReady) {
 #ifndef SIMULATOR
   if (!networkBootReady) {
@@ -1225,7 +1235,12 @@ void ActivityManager::goToFullScreenMessage(std::string message, EpdFontFamily::
   replaceActivity(std::make_unique<FullScreenMessageActivity>(renderer, mappedInput, std::move(message), style));
 }
 
-void ActivityManager::goHome(HomeMenuItem initialMenuItem, const HalDisplay::RefreshMode initialRefreshMode) {
+void ActivityManager::goHome(HomeMenuItem initialMenuItem, HalDisplay::RefreshMode initialRefreshMode) {
+#if FREEINK_DEVICE_PICCO
+  // Fast refreshes leave the book page faintly behind the Home cover on Picco;
+  // the first Home frame after a book takes a full refresh.
+  if (isReaderActivity()) initialRefreshMode = HalDisplay::FULL_REFRESH;
+#endif
   std::string initialBookPath;
   if (returningHomeThroughSettings) {
     initialBookPath = std::move(preferredHomeBookPath);
@@ -1249,6 +1264,10 @@ void ActivityManager::goHome(HomeMenuItem initialMenuItem, const HalDisplay::Ref
       initialMenuItem = HomeMenuItem::FILE_TRANSFER;
     } else if (activityName == "Settings") {
       initialMenuItem = HomeMenuItem::SETTINGS_MENU;
+    } else if (activityName == "Apps" || activityName == "Todo" || activityName == "TodoDate" ||
+               activityName.rfind("InkPet", 0) == 0) {
+      // Apps and the apps it opens (see the table in AppsActivity.cpp).
+      initialMenuItem = HomeMenuItem::APPS;
     }
   }
   replaceActivity(std::make_unique<HomeActivity>(renderer, mappedInput, initialMenuItem, initialRefreshMode,

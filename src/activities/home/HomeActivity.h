@@ -50,7 +50,6 @@ class HomeActivity final : public Activity {
   // Silent restarts keep the panel's previous frame. The first Home paint may
   // need a clean waveform so X4 panels do not diff against a WiFi screen.
   HalDisplay::RefreshMode initialRefreshMode = HalDisplay::FAST_REFRESH;
-  bool hasReadingStats = false;
   bool hasBookmarks = false;
   bool hasClippings = false;
   bool hasPlugins = false;
@@ -112,7 +111,7 @@ class HomeActivity final : public Activity {
   void onSettingsOpen();
   void onFileTransferOpen();
   void onPluginsOpen();
-  void onReadingStatsOpen();
+  void onAppsOpen();
   void onSavedItemsOpen();
 
   int getMenuItemCount() const;

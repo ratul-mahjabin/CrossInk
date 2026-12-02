@@ -11,7 +11,9 @@
 
 #include "MappedInputManager.h"
 #include "UITheme.h"
+#include "components/icons/appsIcons.h"
 #include "components/icons/listIcons.h"
+#include "inkpet/InkPetHome.h"
 
 namespace fui = freeink::ui;
 namespace {
@@ -182,6 +184,7 @@ void CoverGridHomeUi::drawCurrent(UiScreen& screen, fui::Rect rect, const int co
   card.titleText = theme.bodyText;
   card.titleText.maxLines = renderer.getScreenWidth() > renderer.getScreenHeight() ? 1 : 2;
   card.authorText = theme.smallText;
+  card.metaText = theme.smallText;
   card.progressText = theme.smallText;
   card.progressHeight = 6;
   card.padding = fui::Insets{6, 6, 6, 6};
@@ -193,6 +196,9 @@ void CoverGridHomeUi::drawCurrent(UiScreen& screen, fui::Rect rect, const int co
   gridBounds = layoutGrid(screen.body());
   rect.x = gridBounds.x;
   rect.width = gridBounds.width;
+  fitMetaText(screen, static_cast<int16_t>(rect.width - card.padding.left - card.padding.right - card.coverSize.width -
+                                           card.gap));
+  card.meta = metaText.empty() ? nullptr : metaText.c_str();
   card.coverPainterUserData = this;
   card.coverPainter = [](fui::DrawTarget& target, fui::Rect cover, const fui::BookCardProps&, void* user) {
     return static_cast<CoverGridHomeUi*>(user)->paintFramedCover(target, cover, 0);
@@ -207,6 +213,27 @@ void CoverGridHomeUi::drawCurrent(UiScreen& screen, fui::Rect rect, const int co
     screen.target().fill(fui::Rect{static_cast<int16_t>(rect.x - 9),
                                    static_cast<int16_t>(rect.y + (rect.height - barHeight) / 2), 3, barHeight},
                          fui::Paint::dither(fui::Color::LightGray));
+  }
+}
+
+// The card has one meta line: show the most of today / last session / InkPet that fits.
+void CoverGridHomeUi::fitMetaText(UiScreen& screen, const int16_t width) {
+  const std::string pet = inkpet::home::plainText();
+  const std::string* parts[] = {&inkpet::home::todayLine(), &inkpet::home::lastSessionLine(), &pet};
+  static constexpr uint8_t CHOICES[] = {0b111, 0b101, 0b011, 0b100, 0b001, 0b010};
+  metaText.clear();
+  for (const uint8_t mask : CHOICES) {
+    std::string text;
+    for (int i = 0; i < 3; ++i) {
+      if (!(mask & (0b001 << i)) || parts[i]->empty()) continue;
+      if (!text.empty()) text += " \xC2\xB7 ";
+      text += *parts[i];
+    }
+    if (text.empty()) continue;
+    if (screen.target().measureText(card.metaText.font, text.c_str(), card.metaText).width <= width) {
+      metaText = std::move(text);
+      return;
+    }
   }
 }
 
@@ -244,10 +271,12 @@ void CoverGridHomeUi::drawGrid(UiScreen& screen) {
 }
 
 void CoverGridHomeUi::drawTabs(UiScreen& screen, fui::Rect rect) {
-  static constexpr const freeink::Icon* ICONS[] = {&icon_folder_32, &icon_landmark_32, &icon_puzzle_32,
-                                                   &icon_lyra_transfer_32, &icon_lyra_settings_32};
+  // Keep in step with HomeActivity::activateCoverGridSelection().
+  static constexpr const freeink::Icon* ICONS[] = {&icon_folder_32, &icon_landmark_32,      &icon_puzzle_32,
+                                                   &icon_apps_32,   &icon_lyra_transfer_32, &icon_lyra_settings_32};
+  static_assert(sizeof(ICONS) / sizeof(ICONS[0]) == std::tuple_size_v<decltype(tabItems)>);
   int count = 0;
-  for (int i = 0; i < 5; ++i) {
+  for (int i = 0; i < static_cast<int>(tabItems.size()); ++i) {
     if (i == 2 && !hasPlugins) continue;
     auto& tab = tabItems[count];
     tab.value = books->size() + count;

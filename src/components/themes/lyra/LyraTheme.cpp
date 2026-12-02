@@ -19,8 +19,10 @@
 #include "components/TouchRegistry.h"
 #include "components/UITheme.h"
 #include "components/UiAppHelpers.h"
+#include "components/icons/appsIcons.h"
 #include "components/icons/readingStatsIcons.h"
 #include "fontIds.h"
+#include "inkpet/InkPetHome.h"
 
 // Internal constants
 namespace {
@@ -53,6 +55,7 @@ int mainMenuIconYOffset(const UIIcon icon) {
       return -4;
     case UIIcon::Opds:
     case UIIcon::Plugins:
+    case UIIcon::Apps:
       return -4;
     default:
       return 0;
@@ -80,6 +83,8 @@ const freeink::Icon* LyraTheme::iconForName(UIIcon icon, uint32_t size) {
         return &icon_lyra_library_24;
       case UIIcon::Plugins:
         return &icon_puzzle_24;
+      case UIIcon::Apps:
+        return &icon_apps_24;
       default:
         return nullptr;
     }
@@ -103,6 +108,8 @@ const freeink::Icon* LyraTheme::iconForName(UIIcon icon, uint32_t size) {
         return &icon_lyra_library_32;
       case UIIcon::Plugins:
         return &icon_puzzle_32;
+      case UIIcon::Apps:
+        return &icon_apps_32;
       case UIIcon::Wifi:
         return &icon_wifi_32;
       case UIIcon::Hotspot:
@@ -577,8 +584,11 @@ void LyraTheme::drawRecentBookCover(GfxRenderer& renderer, Rect rect, const std:
     const bool hasStats = (stats != nullptr && stats->sessionCount > 0);
     const bool hasProgress = progressPercent >= 0.0f;
     const int statsBlockHeight = hasStats ? (statsLineHeight * 2 + 6) : 0;
+    const int extraLines = inkpet::home::lineCount();  // today, last session, InkPet
+    const int petBlockHeight = extraLines > 0 ? (statsLineHeight * extraLines + (hasStats ? 0 : 6)) : 0;
     const int progressBlockHeight = hasProgress ? (progressLineHeight + 12) : 0;
-    const int totalBlockHeight = titleBlockHeight + authorHeight + statsBlockHeight + progressBlockHeight;
+    const int totalBlockHeight =
+        titleBlockHeight + authorHeight + statsBlockHeight + petBlockHeight + progressBlockHeight;
     int titleY = tileY + tileHeight / 2 - totalBlockHeight / 2;
     const int textX = tileX + hPaddingInSelection + coverWidth + LyraMetrics::values.verticalSpacing;
     for (const auto& line : titleLines) {
@@ -602,6 +612,10 @@ void LyraTheme::drawRecentBookCover(GfxRenderer& renderer, Rect rect, const std:
       snprintf(statLine, sizeof(statLine), "%s: %s", tr(STR_STATS_AVG_SESSION_LBL), buf);
       renderer.drawText(SMALL_FONT_ID, textX, titleY, statLine, true);
       titleY += statsLineHeight;
+    }
+    if (petBlockHeight > 0) {
+      if (!hasStats) titleY += 6;
+      titleY += inkpet::home::drawLines(renderer, SMALL_FONT_ID, textX, titleY, textWidth);
     }
     if (hasProgress) {
       titleY += 8;

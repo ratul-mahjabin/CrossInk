@@ -22,6 +22,7 @@
 #include "components/icons/cover.h"
 #include "components/icons/readingStatsIcons.h"
 #include "fontIds.h"
+#include "inkpet/InkPetHome.h"
 
 namespace {
 // Cover layout — keep Lyra Carousel's general geometry, but render the books
@@ -553,6 +554,9 @@ void LyraCarouselTheme::drawRecentBookCover(GfxRenderer& renderer, Rect rect,
   // Always outline the centre cover at its own edge (white ring sits outside the black line);
   // thicker when the carousel row is active
   registerCarouselCoverTouchTargets(renderer, rect, recentBooks, centerIdx);
+  // Reading times and InkPet status sit on the centre cover; the footer has no room for them.
+  inkpet::home::drawBadge(renderer, SMALL_FONT_ID, lastCenterCoverRect.x, lastCenterCoverRect.y,
+                          lastCenterCoverRect.width, lastCenterCoverRect.height);
   const int outlineW = inCarouselRow ? kSelectionLineW : kThinOutlineW;
   renderer.drawRoundedRect(lastCenterCoverRect.x, lastCenterCoverRect.y, lastCenterCoverRect.width,
                            lastCenterCoverRect.height, outlineW, kCornerRadius, true);

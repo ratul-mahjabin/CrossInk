@@ -35,6 +35,7 @@
 #include "components/icons/night.h"
 #include "components/icons/streak.h"
 #include "fontIds.h"
+#include "inkpet/InkPetHome.h"
 
 namespace {
 struct MinimalQuote {
@@ -754,6 +755,9 @@ void MinimalTheme::drawRecentBookCover(GfxRenderer& renderer, Rect rect, const s
   TouchRegistry::getInstance().add(coverRect, 0, TouchRegistry::Cover);
 
   drawProgressBlock(renderer, coverRect, stats, progressPercent, false);
+  // Reading times and InkPet status sit on the cover; the progress block has no room for them.
+  const Rect image = coverImageRectForFrame(coverRect);
+  inkpet::home::drawBadge(renderer, UI_10_FONT_ID, image.x, image.y, image.width, image.height);
 }
 
 void MinimalTheme::drawSleepScreen(const GfxRenderer& renderer, const RecentBook& book, const BookReadingStats* stats,

@@ -137,7 +137,7 @@ struct PluginCatalogSmokeTest {
       auto& home = *static_cast<HomeActivity*>(activityManager.simulatorCurrentActivity());
       {
         RenderLock lock;
-        home.hasReadingStats = home.hasBookmarks = true;
+        home.hasBookmarks = true;
         home.selectorIndex = 0;
         require(home.getMenuItemCount() == 7, "OPDS still occupies a Home row");
       }
@@ -334,7 +334,7 @@ struct PluginCatalogSmokeTest {
       {
         RenderLock lock;
         require(home.hasPlugins, "Home lost Plugins");
-        require(home.getMenuItemCount() == 5, "Home menu count lost an action");
+        require(home.getMenuItemCount() == 6, "Home menu count lost an action");  // includes Apps
       }
       capture(home, ("home-theme-" + std::to_string(homePass / 2)).c_str());
       if (homePass % 2 == 0 || !mappedInputManager.hasTouch()) {

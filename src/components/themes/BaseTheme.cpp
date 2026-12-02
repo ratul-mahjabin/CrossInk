@@ -32,6 +32,7 @@
 #include "components/UITheme.h"
 #include "components/UIThemeTokens.h"
 #include "fontIds.h"
+#include "inkpet/InkPetHome.h"
 
 // Internal constants
 namespace {
@@ -682,7 +683,9 @@ void BaseTheme::drawRecentBookCover(GfxRenderer& renderer, Rect rect, const std:
     }
   }
 
-  if (!hasContinueReading) {
+  if (hasContinueReading) {
+    inkpet::home::drawBadge(renderer, UI_10_FONT_ID, bookX, bookY, bookWidth, bookHeight);
+  } else {
     // No book to continue reading
     const int y =
         bookY + (bookHeight - renderer.getLineHeight(UI_12_FONT_ID) - renderer.getLineHeight(UI_10_FONT_ID)) / 2;

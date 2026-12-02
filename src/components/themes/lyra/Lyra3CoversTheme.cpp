@@ -12,6 +12,7 @@
 #include "components/UITheme.h"
 #include "components/UiAppHelpers.h"
 #include "fontIds.h"
+#include "inkpet/InkPetHome.h"
 
 // Internal constants
 namespace {
@@ -115,6 +116,11 @@ void Lyra3CoversTheme::drawRecentBookCover(GfxRenderer& renderer, Rect rect, con
         renderer.fillRoundedRect(tileX, tileY + Lyra3CoversMetrics::values.homeCoverHeight + hPaddingInSelection,
                                  tileWidth, dynamicTitleBoxHeight, cornerRadius, false, false, true, true,
                                  Color::LightGray);
+      }
+
+      if (i == 0) {
+        inkpet::home::drawBadge(renderer, SMALL_FONT_ID, tileX + hPaddingInSelection, tileY + hPaddingInSelection,
+                                maxLineWidth, Lyra3CoversMetrics::values.homeCoverHeight);
       }
 
       int currentY = tileY + Lyra3CoversMetrics::values.homeCoverHeight + hPaddingInSelection + 5;

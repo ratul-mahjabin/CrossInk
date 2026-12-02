@@ -23,6 +23,7 @@
 #include "CrossPointState.h"
 #include "EpubReaderPercentSelectionActivity.h"
 #include "GlobalActions.h"
+#include "LastReadingSession.h"
 #include "MappedInputManager.h"
 #include "QuickActions.h"
 #include "ReaderRefreshScope.h"
@@ -780,6 +781,7 @@ void XtcReaderActivity::commitReadingStats() {
     recordCurrentPageReadingTime("session_commit");
     readingSessionJournal.flush();
     commitReadingSession(stats, globalStats, sessionReadingSeconds, &readingSessionDates);
+    LastReadingSession::record(sessionReadingSeconds);
   }
   sessionReadingSeconds = 0;
   readingSessionDates.reset();

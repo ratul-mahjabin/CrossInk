@@ -56,10 +56,12 @@ class CoverGridHomeUi final : public UiAppHost<16, 1> {
   int progress = -1;
   bool hasPlugins = false;
   char progressText[12]{};
+  std::string metaText;  // reading times / InkPet status for the featured book card
+  void fitMetaText(UiScreen& screen, int16_t width);
   // Component styles and interaction tables stay off the render task's stack.
   freeink::ui::BookCardProps card;
   freeink::ui::CoverGridProps grid;
   freeink::ui::Rect gridBounds{};
   freeink::ui::TabBarProps tabs;
-  std::array<freeink::ui::TabItem, 5> tabItems;
+  std::array<freeink::ui::TabItem, 6> tabItems;
 };
